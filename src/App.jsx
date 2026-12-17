@@ -48,14 +48,7 @@ const tabs = [
   { id: 'lightSensors', label: 'Sensor Luz', icon: Lightbulb },
 ];
 
-const healthOptions = ['Ok', 'Nulo'];
 const situations = ['com problema', 'em observaÃ§Ã£o', 'em testes', 'ok'];
-const difficultyOptions = [
-  { value: '1', label: '1 - muito facil' },
-  { value: '2', label: '2 - facil' },
-  { value: '3', label: '3 - medio' },
-  { value: '4', label: '4 - dificil' },
-  { value: '5', label: '5 - muito dificil' },
 ];
 const appointmentStatuses = ['agendada', 'realizada', 'cancelada'];
 const appointmentVisitTypes = ['normal', 'garantia', 'retorno'];
@@ -78,15 +71,9 @@ const dashboardMetricTiles = [
 const emptyCorrective = {
   occurrenceDate: '',
   client: '',
-  contact: '',
-  requesterName: '',
   reason: '',
   resolution: '',
-  difficulty: '',
   technician: '',
-  backupStatus: 'Nulo',
-  firewallStatus: 'Nulo',
-  powerOptionsStatus: 'Nulo',
   solutionDate: '',
 };
 
@@ -1851,15 +1838,9 @@ export default function App() {
       normalizeForForm({
         occurrenceDate: record.occurrenceDate,
         client: record.client,
-        contact: record.contact,
-        requesterName: record.requesterName,
         reason: record.reason,
         resolution: record.resolution,
-        difficulty: record.difficulty,
         technician: record.technician,
-        backupStatus: record.backupStatus,
-        firewallStatus: record.firewallStatus,
-        powerOptionsStatus: record.powerOptionsStatus,
         solutionDate: record.solutionDate,
       }),
     );
@@ -2920,15 +2901,6 @@ export default function App() {
                       onChange={(event) => updateCorrective('client', event.target.value)}
                     />
                   </Field>
-                  <Field label="Contato">
-                    <input value={correctiveForm.contact} onChange={(event) => updateCorrective('contact', event.target.value)} />
-                  </Field>
-                  <Field label="Nome solicitante">
-                    <input
-                      value={correctiveForm.requesterName}
-                      onChange={(event) => updateCorrective('requesterName', event.target.value)}
-                    />
-                  </Field>
                   <Field label="Motivo" wide>
                     <textarea rows="3" value={correctiveForm.reason} onChange={(event) => updateCorrective('reason', event.target.value)} />
                   </Field>
@@ -2939,49 +2911,12 @@ export default function App() {
                       onChange={(event) => updateCorrective('resolution', event.target.value)}
                     />
                   </Field>
-                  <Field label="Dificuldade">
-                    <select value={correctiveForm.difficulty} onChange={(event) => updateCorrective('difficulty', event.target.value)}>
-                      <option value="">Sem nota</option>
-                      {difficultyOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
                   <Field label="Tecnico">
                     <input
                       list="technician-list"
                       value={correctiveForm.technician}
                       onChange={(event) => updateCorrective('technician', event.target.value)}
                     />
-                  </Field>
-                  <Field label="Backup">
-                    <select value={correctiveForm.backupStatus} onChange={(event) => updateCorrective('backupStatus', event.target.value)}>
-                      {healthOptions.map((option) => (
-                        <option key={option}>{option}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Firewall">
-                    <select
-                      value={correctiveForm.firewallStatus}
-                      onChange={(event) => updateCorrective('firewallStatus', event.target.value)}
-                    >
-                      {healthOptions.map((option) => (
-                        <option key={option}>{option}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label="Opcoes de Energia">
-                    <select
-                      value={correctiveForm.powerOptionsStatus}
-                      onChange={(event) => updateCorrective('powerOptionsStatus', event.target.value)}
-                    >
-                      {healthOptions.map((option) => (
-                        <option key={option}>{option}</option>
-                      ))}
-                    </select>
                   </Field>
                   <Field label="Data de Solucao">
                     <input
@@ -3016,63 +2951,51 @@ export default function App() {
 
               <div className="table-wrap">
                 <table>
-                  <thead>
-                    <tr>
-                      <th>Data</th>
-                      <th>Cliente</th>
-                      <th>Contato</th>
-                      <th>Solicitante</th>
-                      <th>Motivo</th>
-                      <th>Resolucao</th>
-                      <th>Dificuldade</th>
-                      <th>Tecnico</th>
-                      <th>Bkp, Opc. Enrg, FW</th>
-                      <th>Data de Solucao</th>
-                      <th className="actions-heading">Acoes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {correctives.map((record) => (
-                      <tr key={record.id}>
-                        <td>{formatDate(record.occurrenceDate)}</td>
-                        <td>
-                          <button className="text-link" type="button" onClick={() => openClientHistory(record.client)}>
-                            {record.client}
-                          </button>
-                        </td>
-                        <td>{record.contact}</td>
-                        <td>{record.requesterName}</td>
-                        <td className="long-cell">{record.reason}</td>
-                        <td className="long-cell">{record.resolution}</td>
-                        <td>{record.difficulty || '-'}</td>
-                        <td>{record.technician}</td>
-                        <td>
-                          <StatusPill value={record.backupStatus} />
-                          <StatusPill value={record.firewallStatus} />
-                          <StatusPill value={record.powerOptionsStatus} />
-                        </td>
-                        <td>{formatDate(record.solutionDate)}</td>
-                        <td className="row-actions">
-                          <IconAction title="Editar" disabled={!periodWritable} onClick={() => editCorrective(record)}>
-                            <Edit3 size={17} />
-                          </IconAction>
-                          <IconAction
-                            title="Excluir"
-                            danger
-                            disabled={!periodWritable}
-                            onClick={() =>
-                              deleteRecord(`/api/correctives/${record.id}`, () =>
-                                Promise.all([loadCorrectives(), refreshOperationalData()]),
-                              'ocorrencia')
-                            }
-                          >
-                            <Trash2 size={17} />
-                          </IconAction>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+				  <thead>
+				    <tr>
+				      <th>Data</th>
+				      <th>Cliente</th>
+				      <th>Motivo</th>
+				      <th>Resolucao</th>
+				      <th>Tecnico</th>
+				      <th>Data de Solucao</th>
+				      <th className="actions-heading">Acoes</th>
+				    </tr>
+				  </thead>
+				  <tbody>
+				    {correctives.map((record) => (
+				      <tr key={record.id}>
+				        <td>{formatDate(record.occurrenceDate)}</td>
+				        <td>
+				          <button className="text-link" type="button" onClick={() => openClientHistory(record.client)}>
+				            {record.client}
+				          </button>
+				        </td>
+				        <td className="long-cell">{record.reason}</td>
+				        <td className="long-cell">{record.resolution}</td>
+				        <td>{record.technician}</td>
+				        <td>{formatDate(record.solutionDate)}</td>
+				        <td className="row-actions">
+				          <IconAction title="Editar" disabled={!periodWritable} onClick={() => editCorrective(record)}>
+				            <Edit3 size={17} />
+				          </IconAction>
+				          <IconAction
+				            title="Excluir"
+				            danger
+				            disabled={!periodWritable}
+				            onClick={() =>
+				              deleteRecord(`/api/correctives/${record.id}`, () =>
+				                Promise.all([loadCorrectives(), refreshOperationalData()]),
+				              'ocorrencia')
+				            }
+				          >
+				            <Trash2 size={17} />
+				          </IconAction>
+				        </td>
+				      </tr>
+				    ))}
+				  </tbody>
+				</table>
                 {!correctives.length && <EmptyState label="Nenhuma ocorrencia encontrada." />}
               </div>
 
