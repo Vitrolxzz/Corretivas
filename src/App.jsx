@@ -73,7 +73,15 @@ const emptyCorrective = {
   reason: '',
   resolution: '',
   technician: '',
-  solutionDate: '',
+  solutionDate: getTodayLocalDate(),
+};
+
+function getTodayLocalDate() {
+	const now = new Date();
+	const yeart = now.getFullYear();
+	const month = String(now.getMonth() + 1).padStart(2, '0');
+	const day = String (now.getDate()).padStart(2, '0');
+	return '${year}-${month}-${day}';
 };
 
 const emptyCase = {
@@ -1689,7 +1697,7 @@ export default function App() {
         method,
         body: { ...correctiveForm, periodId: selectedPeriodId },
       });
-      setCorrectiveForm(emptyCorrective);
+      setCorrectiveForm({ emptyCorrective, solutionDate: getTodayLocalDate() });
       setEditingCorrectiveId(null);
       await Promise.all([loadCorrectives(), loadDailyReport(), refreshOperationalData()]);
       showToast(editingCorrectiveId ? 'Ocorrencia atualizada.' : 'Ocorrencia registrada.');
@@ -1883,7 +1891,7 @@ export default function App() {
         reason: record.reason,
         resolution: record.resolution,
         technician: record.technician,
-        solutionDate: record.solutionDate,
+        solutionDate: record.solutionDate || getTodayLocalDate(),
       }),
     );
     setActiveTab('correctives');
