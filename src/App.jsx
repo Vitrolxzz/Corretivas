@@ -2944,16 +2944,6 @@ export default function App() {
                       onChange={(event) => updateCorrective('client', event.target.value)}
                     />
                   </Field>
-                  <Field label="Motivo" wide>
-                    <textarea rows="3" value={correctiveForm.reason} onChange={(event) => updateCorrective('reason', event.target.value)} />
-                  </Field>
-                  <Field label="Resolucao" wide>
-                    <textarea
-                      rows="3"
-                      value={correctiveForm.resolution}
-                      onChange={(event) => updateCorrective('resolution', event.target.value)}
-                    />
-                  </Field>
                   <Field label="Tecnico">
                     <input
                       list="technician-list"
@@ -2966,6 +2956,16 @@ export default function App() {
                       type="date"
                       value={correctiveForm.solutionDate}
                       onChange={(event) => updateCorrective('solutionDate', event.target.value)}
+                    />
+                  </Field>
+                  <Field label="Motivo" wide>
+                    <textarea rows="3" value={correctiveForm.reason} onChange={(event) => updateCorrective('reason', event.target.value)} />
+                  </Field>
+                  <Field label="Resolucao" wide>
+                    <textarea
+                      rows="3"
+                      value={correctiveForm.resolution}
+                      onChange={(event) => updateCorrective('resolution', event.target.value)}
                     />
                   </Field>
                 </div>
