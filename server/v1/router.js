@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { buildDashboardReport } from '../dashboardReports.js';
+import { appointmentBusinessDayAgenda } from '../appointmentAgenda.js';
 import { query } from '../db.js';
 import { firebaseAuth, firebaseConfigured, firebaseMessaging, firebaseStorageBucket } from '../firebase.js';
 import { logger } from '../logger.js';
@@ -1097,6 +1098,30 @@ export function createV1Router({ broadcast }) {
 
       const result = await messaging.sendEachForMulticast({ tokens, notification: { title, body } });
       res.json({ sent: result.successCount, failed: result.failureCount });
+    }),
+  );
+
+  router.get(
+    '/agendamentos/agenda-dias-uteis',
+    authGate(readRoles),
+    asyncRoute(async (_req, res) => {
+      const days = appointmentBusinessDayAgenda();
+      const { rows } = await query(
+        `SELECT appointments.*, 0 AS conflict_count
+         FROM appointments
+         WHERE visit_date IN ($1, $2, $3)
+         ORDER BY visit_date ASC, id DESC`,
+        days.map((day) => day.date),
+      );
+      const recordsByDate = new Map(days.map((day) => [day.date, []]));
+
+      for (const row of rows) {
+        recordsByDate.get(row.visit_date)?.push(appointmentToJson(row));
+      }
+
+      res.json({
+        days: days.map((day) => ({ ...day, records: recordsByDate.get(day.date) || [] })),
+      });
     }),
   );
 

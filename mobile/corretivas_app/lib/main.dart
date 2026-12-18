@@ -1256,6 +1256,7 @@ class _ResourcePageState extends State<ResourcePage> {
   final _queue = OfflineQueue();
   final _search = TextEditingController();
   List<Map<String, dynamic>> _records = [];
+  List<Map<String, dynamic>> _workdayAgenda = [];
   String _visitTypeFilter = '';
   Map<String, dynamic>? _visitTypeSummary;
   int _page = 1;
@@ -1312,6 +1313,9 @@ class _ResourcePageState extends State<ResourcePage> {
           ? ''
           : '?${params.entries.map((entry) => '${Uri.encodeComponent(entry.key)}=${Uri.encodeComponent(entry.value)}').join('&')}';
       final data = await widget.api.get('/${widget.resource}$query');
+      final workdayAgendaData = widget.resource == 'agendamentos'
+          ? await widget.api.get('/agendamentos/agenda-dias-uteis')
+          : null;
       final records = (data['records'] as List<dynamic>? ?? [])
           .cast<Map<String, dynamic>>();
       final summary = data['visitTypeSummary'] is Map<String, dynamic>
@@ -1325,6 +1329,9 @@ class _ResourcePageState extends State<ResourcePage> {
             ? numberValue(data['total']).round()
             : records.length;
         _visitTypeSummary = widget.resource == 'agendamentos' ? summary : null;
+        _workdayAgenda = workdayAgendaData == null
+            ? []
+            : listOfMaps(workdayAgendaData['days']);
       });
     } catch (error) {
       setState(() => _error = error.toString());
@@ -1497,6 +1504,11 @@ class _ResourcePageState extends State<ResourcePage> {
           ],
           if (widget.resource == 'agendamentos' && _visitTypeSummary != null)
             _VisitTypeSummary(summary: _visitTypeSummary!),
+          if (widget.resource == 'agendamentos' && _workdayAgenda.isNotEmpty)
+            _WorkdayAppointmentAgenda(
+              days: _workdayAgenda,
+              onOpen: _openDetail,
+            ),
           if (_loading)
             const Padding(
                 padding: EdgeInsets.all(28),
@@ -1557,6 +1569,82 @@ class _ResourcePageState extends State<ResourcePage> {
                   _page >= _totalPages ? null : () => _load(page: _page + 1),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _WorkdayAppointmentAgenda extends StatelessWidget {
+  const _WorkdayAppointmentAgenda({required this.days, required this.onOpen});
+
+  final List<Map<String, dynamic>> days;
+  final ValueChanged<Map<String, dynamic>> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    const labels = {
+      'previous': 'Dia util anterior',
+      'current': 'Hoje',
+      'next': 'Proximo dia util',
+    };
+    final visibleDays = days.where((day) {
+      final records = listOfMaps(day['records']);
+      return day['key'] != 'next' || records.isNotEmpty;
+    }).toList();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Agenda por dias uteis',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          ...visibleDays.map((day) {
+            final records = listOfMaps(day['records']);
+            return Card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                            child: Text(labels[day['key']] ?? 'Agenda',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700))),
+                        Text(formatDateText(day['date']),
+                            style: const TextStyle(
+                                color: CorretivasTheme.accent)),
+                      ],
+                    ),
+                  ),
+                  if (records.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(14, 0, 14, 14),
+                      child: Text('Nenhuma visita agendada.',
+                          style: TextStyle(color: CorretivasTheme.muted)),
+                    )
+                  else
+                    ...records.map((record) => ListTile(
+                          onTap: () => onOpen(record),
+                          leading: const Icon(Icons.calendar_month_rounded,
+                              color: CorretivasTheme.accent),
+                          title: Text(recordTitle(record)),
+                          subtitle: Text(
+                              '${record['reportedProblem']?.toString().trim().isNotEmpty == true ? record['reportedProblem'] : 'Sem problema informado'}\n${record['technician']?.toString().trim().isNotEmpty == true ? record['technician'] : 'Sem tecnico'} - ${record['status'] ?? '-'}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis),
+                        )),
+                ],
+              ),
+            );
+          }),
         ],
       ),
     );

@@ -1537,6 +1537,85 @@ tbody tr[class*="urgency-"]:hover td.row-actions {
   padding-bottom: 20px;
 }
 
+.workday-agenda {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.workday-agenda-day {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--panel-soft);
+}
+
+.workday-agenda-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.workday-agenda-heading strong {
+  font-size: 13px;
+}
+
+.workday-agenda-heading span {
+  color: var(--accent);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.workday-agenda-records {
+  display: grid;
+}
+
+.workday-agenda-records button {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.workday-agenda-records button:last-child {
+  border-bottom: 0;
+}
+
+.workday-agenda-records button:hover {
+  background: rgba(50, 211, 180, 0.08);
+}
+
+.workday-agenda-records strong,
+.workday-agenda-records span,
+.workday-agenda-records small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workday-agenda-records span,
+.workday-agenda-records small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.workday-agenda-day .empty-state {
+  min-height: 64px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .loading-panel {
   justify-content: center;
   min-height: 220px;
@@ -1626,6 +1705,10 @@ tbody tr[class*="urgency-"]:hover td.row-actions {
 
   .display-mode-status {
     justify-content: flex-start;
+  }
+
+  .workday-agenda {
+    grid-template-columns: 1fr;
   }
 }
 

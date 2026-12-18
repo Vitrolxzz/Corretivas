@@ -49,7 +49,6 @@ const tabs = [
 ];
 
 const situations = ['com problema', 'em observaÃ§Ã£o', 'em testes', 'ok'];
-];
 const appointmentStatuses = ['agendada', 'realizada', 'cancelada'];
 const appointmentVisitTypes = ['normal', 'garantia', 'retorno'];
 const noChargeAppointmentVisitTypes = new Set(['garantia', 'retorno']);
@@ -408,6 +407,41 @@ function DashboardReportPanel({ report, loading, onClose }) {
 
 function EmptyState({ label }) {
   return <div className="empty-state">{label}</div>;
+}
+
+function WorkdayAppointmentAgenda({ days = [], onOpen }) {
+  const labels = {
+    previous: 'Dia util anterior',
+    current: 'Hoje',
+    next: 'Proximo dia util',
+  };
+  const visibleDays = days.filter((day) => day.key !== 'next' || day.records?.length);
+
+  return (
+    <section className="workday-agenda" aria-label="Agenda por dias uteis">
+      {visibleDays.map((day) => (
+        <div className="workday-agenda-day" key={day.key}>
+          <div className="workday-agenda-heading">
+            <strong>{labels[day.key] || 'Agenda'}</strong>
+            <span>{formatDate(day.date)}</span>
+          </div>
+          {day.records?.length ? (
+            <div className="workday-agenda-records">
+              {day.records.map((record) => (
+                <button key={record.id} type="button" onClick={() => onOpen(record)}>
+                  <strong>{record.clientName}</strong>
+                  <span>{record.reportedProblem || 'Sem problema informado'}</span>
+                  <small>{record.technician || 'Sem tecnico'} - {record.status}</small>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <EmptyState label="Nenhuma visita agendada." />
+          )}
+        </div>
+      ))}
+    </section>
+  );
 }
 
 function ExportButtons({ resource, params = {}, compact = false }) {
@@ -949,6 +983,7 @@ export default function App() {
   const [appointmentsMode, setAppointmentsMode] = useState('list');
   const [appointmentPhotos, setAppointmentPhotos] = useState([]);
   const [appointmentVisitTypeSummary, setAppointmentVisitTypeSummary] = useState(null);
+  const [workdayAppointmentAgenda, setWorkdayAppointmentAgenda] = useState([]);
 
   const [turnstiles, setTurnstiles] = useState([]);
   const [turnstilesTotal, setTurnstilesTotal] = useState(0);
@@ -1209,6 +1244,11 @@ export default function App() {
     setAppointmentVisitTypeSummary(data.visitTypeSummary || null);
   }, [appointmentsPage, appointmentsSearch, appointmentsTechnician, appointmentsVisitType, appointmentsStartDate, appointmentsEndDate]);
 
+  const loadWorkdayAppointmentAgenda = useCallback(async () => {
+    const data = await request('/api/appointments/workday-agenda');
+    setWorkdayAppointmentAgenda(data.days || []);
+  }, []);
+
   const loadAppointmentPhotos = useCallback(async (id) => {
     if (!id) {
       setAppointmentPhotos([]);
@@ -1367,6 +1407,7 @@ export default function App() {
       loadCases(),
       loadCommands(),
       loadAppointments(),
+      loadWorkdayAppointmentAgenda(),
       loadTurnstiles(),
       loadSystemNotes(),
       loadCompanies(),
@@ -1385,6 +1426,7 @@ export default function App() {
     loadCases,
     loadCommands,
     loadAppointments,
+    loadWorkdayAppointmentAgenda,
     loadTurnstiles,
     loadSystemNotes,
     loadCompanies,
@@ -2697,6 +2739,7 @@ export default function App() {
               <h2>Controle de visitas tecnicas</h2>
               <ExportButtons resource="appointments" params={appointmentExportParams} compact />
             </div>
+            <WorkdayAppointmentAgenda days={workdayAppointmentAgenda} onOpen={editAppointment} />
             <div className="toolbar">
               <div className="search-box">
                 <Search size={17} />
